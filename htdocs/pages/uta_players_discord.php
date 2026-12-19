@@ -2,7 +2,7 @@
 include_once ("includes/config.php");
 include_once ("includes/uta_functions.php");
 global $htmlcp, $t_rank, $t_match, $t_pinfo, $t_player, $t_games, $t_discord_players, $t_discord_teams; // fetch table globals.
-
+$did_filter = (isset($_GET['did']) && is_numeric($_GET['did']) ? "`dp`.`did` = '".intval(my_addslashes($_GET['did']))."' AND " : "");
 $rank_year = date("Y"); 
 $gid = isset($_GET['gid']) ? my_addslashes($_GET['gid']) : 0;
 $gid_filter = ($gid > 0 ? "`r`.`gid` = '".$gid."' AND " : "");
@@ -32,7 +32,7 @@ if (mysql_num_rows($d_sql) == 0) {
     FROM `".(isset($t_discord_players) ? $t_discord_players : "uts_discord_players")."` AS dp
     LEFT JOIN `".(isset($t_pinfo) ? $t_pinfo : "uts_pinfo")."` AS pi ON (pi.id = dp.pid)
     LEFT JOIN `".(isset($t_rank) ? $t_rank : "uts_rank")."` AS r ON (r.pid = dp.pid)
-    WHERE r.year = 0 OR dp.pid = 0";
+    WHERE ".$did_filter." r.year = 0 OR dp.pid = 0";
   $dp_sql = mysql_query($dp_query);
 
   if (!isset($format) || (isset($format) && $format != "json")) {
